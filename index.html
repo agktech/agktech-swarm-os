@@ -22,7 +22,6 @@
     @keyframes glow-orange{0%,100%{box-shadow:0 0 8px #f77f00}50%{box-shadow:0 0 28px #f77f00,0 0 55px rgba(247,127,0,.3)}}
     @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
     @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
-    @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
     #bg{position:fixed;inset:0;pointer-events:none;z-index:0;}
     .particle{position:absolute;border-radius:50%;background:#00f5d4;}
@@ -53,7 +52,8 @@
     #launch-btn:hover{transform:scale(1.04);filter:brightness(1.1);}
     #launch-btn:disabled{background:#111;color:#333;cursor:not-allowed;transform:none;filter:none;}
 
-    .error-box{background:#1a0808;border:1px solid rgba(247,37,133,.4);border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:12px;color:#f72585;animation:fadeIn .4s ease;}
+    .error-box{background:#1a0808;border:1px solid rgba(247,37,133,.4);border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:12px;color:#f72585;animation:fadeIn .4s ease;line-height:1.8;}
+    .error-box a, .error-box span.link{color:#00f5d4;cursor:pointer;text-decoration:underline;}
 
     .agent-output{background:#090910;border-radius:10px;margin-bottom:14px;overflow:hidden;animation:fadeIn .45s ease;}
     .output-header{padding:11px 18px;display:flex;align-items:center;gap:10px;}
@@ -71,13 +71,21 @@
     .complete-sub{font-size:11px;color:#555;margin-bottom:22px;letter-spacing:2px;}
     #reset-btn{background:transparent;border:1px solid rgba(0,245,212,.4);border-radius:7px;padding:10px 28px;color:#00f5d4;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:2px;}
 
-    .api-key-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;text-align:center;}
-    .api-key-screen h2{font-family:'Orbitron',monospace;color:#00f5d4;font-size:1.5rem;margin-bottom:8px;}
-    .api-key-screen p{color:#666;font-size:12px;line-height:1.8;max-width:500px;margin-bottom:24px;}
-    .api-key-screen input{width:100%;max-width:500px;background:#0d0d15;border:1px solid #00f5d440;border-radius:8px;padding:14px 18px;color:#e8e8f0;font-family:'Space Mono',monospace;font-size:13px;outline:none;margin-bottom:12px;}
-    .api-key-screen input:focus{border-color:#00f5d4;}
-    .api-key-screen button{background:linear-gradient(135deg,#00f5d4,#4cc9f0);border:none;border-radius:7px;padding:12px 40px;color:#060608;font-family:'Orbitron',monospace;font-weight:700;font-size:12px;letter-spacing:2px;cursor:pointer;}
-    .api-key-screen a{color:#00f5d4;text-decoration:none;}
+    /* API Key Setup Screen */
+    .setup-screen{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;text-align:center;}
+    .setup-screen h2{font-family:'Orbitron',monospace;color:#00f5d4;font-size:1.4rem;margin-bottom:8px;letter-spacing:2px;}
+    .setup-screen p{color:#666;font-size:12px;line-height:1.9;max-width:520px;margin-bottom:24px;}
+    .setup-screen a{color:#00f5d4;text-decoration:none;}
+    .setup-input{width:100%;max-width:520px;background:#0d0d15;border:1px solid #00f5d440;border-radius:8px;padding:14px 18px;color:#e8e8f0;font-family:'Space Mono',monospace;font-size:13px;outline:none;margin-bottom:10px;transition:border-color .2s;}
+    .setup-input:focus{border-color:#00f5d4;}
+    .setup-btn{background:linear-gradient(135deg,#00f5d4,#4cc9f0);border:none;border-radius:7px;padding:13px 44px;color:#060608;font-family:'Orbitron',monospace;font-weight:700;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+    .setup-btn:hover{transform:scale(1.04);filter:brightness(1.1);}
+    .setup-badge{display:inline-block;background:#00f5d415;border:1px solid #00f5d440;border-radius:20px;padding:6px 16px;font-size:10px;color:#00f5d4;letter-spacing:2px;margin-bottom:28px;}
+    .steps{max-width:520px;text-align:left;margin-bottom:28px;}
+    .step{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;}
+    .step-num{background:#00f5d420;border:1px solid #00f5d440;border-radius:50%;width:26px;height:26px;min-width:26px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#00f5d4;font-weight:700;}
+    .step-text{font-size:11px;color:#888;line-height:1.7;padding-top:4px;}
+    .step-text a{color:#00f5d4;text-decoration:none;}
   </style>
 </head>
 <body>
@@ -87,35 +95,55 @@
   <div class="radial-overlay"></div>
 </div>
 
-<div id="api-key-screen" class="api-key-screen" style="display:none;">
+<!-- SETUP SCREEN -->
+<div id="setup-screen" class="setup-screen" style="display:none;">
   <div style="font-size:10px;letter-spacing:8px;color:#00f5d4;margin-bottom:16px;opacity:.6;">SWARM OS — SETUP</div>
-  <h2>Enter Your API Key</h2>
-  <p>
-    Get your free Anthropic API key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br/>
-    Your key is stored only in your browser — never sent anywhere except Anthropic.
-  </p>
-  <input type="password" id="api-key-input" placeholder="sk-ant-..."/>
-  <div id="key-error" style="color:#f72585;font-size:11px;margin-bottom:12px;display:none;">Please enter a valid key starting with sk-ant-</div>
-  <button onclick="saveKey()">SAVE &amp; LAUNCH SWARM OS</button>
-  <p style="margin-top:16px;font-size:10px;color:#333;">
-    Key saved in browser localStorage. <span style="color:#555;cursor:pointer;text-decoration:underline;" onclick="clearKey()">Clear saved key</span>
+  <h2>Connect Your Free AI</h2>
+  <div class="setup-badge">⚡ POWERED BY GROQ — 100% FREE FOREVER</div>
+  <p>SwarmOS uses <strong style="color:#e8e8f0;">Groq's free API</strong> to run your agent swarm at blazing speed.<br/>No credit card. No charges. Ever. Just create a free account and paste your key below.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Go to <a href="https://console.groq.com" target="_blank">console.groq.com</a> and click <strong style="color:#e8e8f0;">Sign Up</strong> — it's free, just needs an email</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Once logged in, click <strong style="color:#e8e8f0;">API Keys</strong> in the left sidebar → click <strong style="color:#e8e8f0;">Create API Key</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Copy the key that appears (starts with <strong style="color:#e8e8f0;">gsk_...</strong>) and paste it below</div>
+    </div>
+  </div>
+
+  <input type="password" id="api-key-input" class="setup-input" placeholder="gsk_...your Groq API key here..."/>
+  <div id="key-error" style="color:#f72585;font-size:11px;margin-bottom:12px;display:none;">Please enter a valid Groq key starting with gsk_</div>
+  <button class="setup-btn" onclick="saveKey()">LAUNCH SWARM OS →</button>
+  <p style="margin-top:20px;font-size:10px;color:#2a2a3a;">
+    Key saved only in your browser — never sent to anyone except Groq.<br/>
+    <span style="color:#333;cursor:pointer;text-decoration:underline;" onclick="clearKey()">Clear saved key</span>
   </p>
 </div>
 
+<!-- MAIN APP -->
 <div id="app" style="display:none;">
   <div class="header">
     <div class="header-sub">AUTONOMOUS INTELLIGENCE NETWORK</div>
     <h1>SWARM OS</h1>
-    <div class="header-tagline">MULTI-AGENT INTELLIGENCE PLATFORM &nbsp;·&nbsp; 5 AGENTS &nbsp;·&nbsp; PARALLEL COGNITION &nbsp;&nbsp; <span style="color:#333;cursor:pointer;font-size:9px;" onclick="clearKey()">[ change key ]</span></div>
+    <div class="header-tagline">
+      GROQ-POWERED · FREE FOREVER · 5 AGENTS · LLAMA 3.3 70B
+      &nbsp;&nbsp;<span style="color:#2a2a3a;cursor:pointer;font-size:9px;" onclick="clearKey()">[ change key ]</span>
+    </div>
   </div>
 
   <div class="agents-grid" id="agents-grid"></div>
 
   <div class="input-box">
     <div class="input-label">// MISSION INPUT</div>
-    <textarea id="mission-input" rows="5" placeholder="Describe your mission...&#10;&#10;Examples:&#10;• Write a business plan for an AI startup&#10;• Analyze pros and cons of solar energy for homes&#10;• Create a full marketing strategy for a SaaS product&#10;• Explain quantum computing in simple terms"></textarea>
+    <textarea id="mission-input" rows="5" placeholder="Describe your mission...&#10;&#10;Examples:&#10;• Write a business plan for an AI startup&#10;• Analyze pros and cons of solar energy for homes&#10;• Create a full marketing strategy for a SaaS product&#10;• Explain quantum computing in simple terms&#10;• Research and compare the top 5 programming languages in 2026"></textarea>
     <div class="input-footer">
-      <div class="hint">CTRL + ENTER to launch</div>
+      <div class="hint">CTRL + ENTER to launch &nbsp;·&nbsp; Free via Groq</div>
       <button id="launch-btn" onclick="launchSwarm()">LAUNCH SWARM</button>
     </div>
   </div>
@@ -124,7 +152,7 @@
   <div id="outputs-container"></div>
   <div id="complete-banner" style="display:none;" class="complete-banner">
     <div class="complete-title">SWARM MISSION COMPLETE</div>
-    <div class="complete-sub">5 AGENTS · 5 TASKS · 100% AUTONOMOUS</div>
+    <div class="complete-sub">5 AGENTS · 5 TASKS · 100% FREE · POWERED BY GROQ</div>
     <button id="reset-btn" onclick="resetSwarm()">NEW MISSION</button>
   </div>
 </div>
@@ -139,17 +167,18 @@ const AGENTS = [
 ];
 
 const PROMPTS = {
-  lead:       "You are Nexus, the Lead Orchestrator of an AI agent swarm. Analyze the user request and create a clear task breakdown plan. List 3-4 specific subtasks assigned to: Scout (research), Prism (analysis), Quill (writing), Edge (review). Start with 'SWARM PLAN:' then numbered tasks.",
-  researcher: "You are Scout, a Deep Research agent. Provide thorough research findings, facts, and background context. Start with 'RESEARCH FINDINGS:'",
-  analyst:    "You are Prism, a Data Analyst agent. Extract key patterns, insights, and analytical conclusions from the research. Start with 'ANALYSIS:'",
-  writer:     "You are Quill, a Content Strategist. Craft the final polished output the user needs. Start with 'FINAL OUTPUT:'",
-  critic:     "You are Edge, the Quality Reviewer. Provide 2-3 specific improvements or validations. Start with 'REVIEW:'",
+  lead:       "You are Nexus, the Lead Orchestrator of an AI agent swarm. Analyze the user request and create a clear task breakdown plan. List 3-4 specific subtasks assigned to: Scout (research), Prism (analysis), Quill (writing), Edge (review). Be concise and structured. Start your response with 'SWARM PLAN:' then numbered tasks.",
+  researcher: "You are Scout, a Deep Research agent in an AI swarm. Provide thorough research findings, facts, and background context on the given topic. Be specific and detailed. Start your response with 'RESEARCH FINDINGS:'",
+  analyst:    "You are Prism, a Data Analyst agent in an AI swarm. Given the research findings, extract key patterns, insights, and analytical conclusions. Be structured and insightful. Start your response with 'ANALYSIS:'",
+  writer:     "You are Quill, a Content Strategist agent in an AI swarm. Given the research and analysis, craft the final polished, comprehensive output the user actually needs. Start your response with 'FINAL OUTPUT:'",
+  critic:     "You are Edge, the Quality Reviewer agent in an AI swarm. Review the final output and provide 2-3 specific, constructive improvements or validations. Start your response with 'REVIEW:'",
 };
 
+const GROQ_MODEL = "llama-3.3-70b-versatile";
 let running = false;
 
-// ── Particles ──────────────────────────────────────────────
-(function spawnParticles(){
+// Particles
+(function(){
   const bg = document.getElementById('bg');
   const anims = ['floatA','floatB','floatC'];
   for(let i=0;i<28;i++){
@@ -163,37 +192,50 @@ let running = false;
   }
 })();
 
-// ── Key management ─────────────────────────────────────────
-function getKey(){ return localStorage.getItem('swarm_api_key'); }
+// Key management
+function getKey(){ return localStorage.getItem('swarm_groq_key'); }
+
 function saveKey(){
   const k = document.getElementById('api-key-input').value.trim();
-  if(!k.startsWith('sk-ant-')){ document.getElementById('key-error').style.display='block'; return; }
-  localStorage.setItem('swarm_api_key', k);
+  if(!k.startsWith('gsk_')){
+    document.getElementById('key-error').style.display='block';
+    return;
+  }
+  document.getElementById('key-error').style.display='none';
+  localStorage.setItem('swarm_groq_key', k);
   showApp();
 }
+
 function clearKey(){
-  localStorage.removeItem('swarm_api_key');
+  localStorage.removeItem('swarm_groq_key');
   document.getElementById('app').style.display='none';
-  document.getElementById('api-key-screen').style.display='flex';
+  document.getElementById('setup-screen').style.display='flex';
   document.getElementById('api-key-input').value='';
 }
 
 function showApp(){
-  document.getElementById('api-key-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='none';
   document.getElementById('app').style.display='block';
   buildAgentCards();
 }
 
 window.onload = function(){
   if(getKey()) showApp();
-  else document.getElementById('api-key-screen').style.display='flex';
+  else document.getElementById('setup-screen').style.display='flex';
 
-  document.getElementById('mission-input').addEventListener('keydown', function(e){
-    if(e.key==='Enter'&&e.ctrlKey){ e.preventDefault(); launchSwarm(); }
+  const ta = document.getElementById('mission-input');
+  if(ta) ta.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); launchSwarm(); }
+  });
+
+  // Allow Enter on setup screen
+  const ki = document.getElementById('api-key-input');
+  if(ki) ki.addEventListener('keydown', function(e){
+    if(e.key==='Enter') saveKey();
   });
 };
 
-// ── Agent cards ────────────────────────────────────────────
+// Agent cards
 function buildAgentCards(){
   const grid = document.getElementById('agents-grid');
   grid.innerHTML = '';
@@ -201,13 +243,12 @@ function buildAgentCards(){
     const card = document.createElement('div');
     card.className = 'agent-card';
     card.id = 'card-'+a.id;
-    card.innerHTML = `
-      <div class="scan-line" id="scan-${a.id}" style="display:none;background:linear-gradient(90deg,transparent,${a.color},transparent);"></div>
-      <div class="agent-emoji">${a.emoji}</div>
-      <div class="agent-name" id="name-${a.id}">${a.name}</div>
-      <div class="agent-role">${a.role.toUpperCase()}</div>
-      <div class="agent-status" id="status-${a.id}">STANDBY</div>
-    `;
+    card.innerHTML =
+      '<div class="scan-line" id="scan-'+a.id+'" style="display:none;background:linear-gradient(90deg,transparent,'+a.color+',transparent);"></div>'+
+      '<div class="agent-emoji">'+a.emoji+'</div>'+
+      '<div class="agent-name" id="name-'+a.id+'">'+a.name+'</div>'+
+      '<div class="agent-role">'+a.role.toUpperCase()+'</div>'+
+      '<div class="agent-status" id="status-'+a.id+'">STANDBY</div>';
     grid.appendChild(card);
   });
 }
@@ -219,23 +260,14 @@ function setAgentActive(id){
     const nameEl = document.getElementById('name-'+a.id);
     const statEl = document.getElementById('status-'+a.id);
     if(a.id===id){
-      card.style.background   = a.color+'18';
-      card.style.borderColor  = a.color;
-      card.style.animation    = a.glow+' 1.6s ease infinite';
-      scan.style.display      = 'block';
-      nameEl.style.color      = a.color;
-      statEl.style.color      = '#f72585';
-      statEl.style.animation  = 'pulse 1s ease infinite';
-      statEl.textContent      = 'ACTIVE';
-    } else if(document.getElementById('output-'+a.id)){
-      card.style.background   = a.color+'08';
-      card.style.borderColor  = a.color+'50';
-      card.style.animation    = 'none';
-      scan.style.display      = 'none';
-      nameEl.style.color      = a.color;
-      statEl.style.color      = '#00f5d4';
-      statEl.style.animation  = 'none';
-      statEl.textContent      = 'DONE';
+      card.style.background  = a.color+'18';
+      card.style.borderColor = a.color;
+      card.style.animation   = a.glow+' 1.6s ease infinite';
+      scan.style.display     = 'block';
+      nameEl.style.color     = a.color;
+      statEl.style.color     = '#f72585';
+      statEl.style.animation = 'pulse 1s ease infinite';
+      statEl.textContent     = 'ACTIVE';
     }
   });
 }
@@ -256,118 +288,115 @@ function setAgentDone(id){
   statEl.textContent     = 'DONE';
 }
 
-// ── Output panels ──────────────────────────────────────────
 function showThinking(agent){
   const container = document.getElementById('outputs-container');
   const div = document.createElement('div');
   div.className = 'agent-output';
   div.id = 'output-'+agent.id;
-  div.style.border = '1px solid '+agent.color+'35';
+  div.style.border     = '1px solid '+agent.color+'35';
   div.style.borderLeft = '3px solid '+agent.color;
-  div.innerHTML = `
-    <div class="output-header" style="background:${agent.color}0d;border-bottom:1px solid ${agent.color}20;">
-      <span style="font-size:18px;">${agent.emoji}</span>
-      <span class="output-agent-name" style="color:${agent.color};">${agent.name}</span>
-      <span class="output-agent-role">— ${agent.role}</span>
-      <span class="processing-label" style="color:${agent.color};">PROCESSING...</span>
-    </div>
-    <div class="output-body">
-      <div class="dots" id="dots-${agent.id}">
-        <div class="dot" style="background:${agent.color};animation:pulse 1s ease 0s infinite;"></div>
-        <div class="dot" style="background:${agent.color};animation:pulse 1s ease .22s infinite;"></div>
-        <div class="dot" style="background:${agent.color};animation:pulse 1s ease .44s infinite;"></div>
-        <span class="dot-label">Agent is working...</span>
-      </div>
-      <pre class="agent-text" id="text-${agent.id}" style="display:none;"></pre>
-    </div>
-  `;
+  div.innerHTML =
+    '<div class="output-header" style="background:'+agent.color+'0d;border-bottom:1px solid '+agent.color+'20;">'+
+      '<span style="font-size:18px;">'+agent.emoji+'</span>'+
+      '<span class="output-agent-name" style="color:'+agent.color+';">'+agent.name+'</span>'+
+      '<span class="output-agent-role">— '+agent.role+'</span>'+
+      '<span class="processing-label" id="proc-'+agent.id+'" style="color:'+agent.color+';">PROCESSING...</span>'+
+    '</div>'+
+    '<div class="output-body">'+
+      '<div class="dots" id="dots-'+agent.id+'">'+
+        '<div class="dot" style="background:'+agent.color+';animation:pulse 1s ease 0s infinite;"></div>'+
+        '<div class="dot" style="background:'+agent.color+';animation:pulse 1s ease .22s infinite;"></div>'+
+        '<div class="dot" style="background:'+agent.color+';animation:pulse 1s ease .44s infinite;"></div>'+
+        '<span class="dot-label">Agent is working...</span>'+
+      '</div>'+
+      '<pre class="agent-text" id="text-'+agent.id+'" style="display:none;"></pre>'+
+    '</div>';
   container.appendChild(div);
   div.scrollIntoView({behavior:'smooth',block:'end'});
 }
 
 function showOutput(agent, text){
-  document.getElementById('dots-'+agent.id).style.display = 'none';
-  const pre = document.getElementById('text-'+agent.id);
-  pre.style.display = 'block';
-  pre.textContent = text;
-  pre.scrollIntoView({behavior:'smooth',block:'end'});
-  const hdr = document.querySelector('#output-'+agent.id+' .processing-label');
-  if(hdr) hdr.style.display='none';
+  const dots = document.getElementById('dots-'+agent.id);
+  const pre  = document.getElementById('text-'+agent.id);
+  const proc = document.getElementById('proc-'+agent.id);
+  if(dots) dots.style.display='none';
+  if(proc) proc.style.display='none';
+  if(pre){ pre.style.display='block'; pre.textContent=text; }
+  if(pre) pre.scrollIntoView({behavior:'smooth',block:'end'});
 }
 
-// ── API call ───────────────────────────────────────────────
-async function callClaude(system, user){
+// Groq API call
+async function callGroq(system, user){
   const apiKey = getKey();
-  const res = await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version':'2023-06-01',
-      'anthropic-dangerous-direct-browser-access':'true',
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer '+apiKey,
     },
     body: JSON.stringify({
-      model:'claude-haiku-4-5-20251001',
-      max_tokens:1000,
-      system: system,
-      messages:[{role:'user',content:user}],
+      model: GROQ_MODEL,
+      max_tokens: 1024,
+      messages: [
+        { role:'system', content: system },
+        { role:'user',   content: user   },
+      ],
     }),
   });
   const data = await res.json();
   if(data.error) throw new Error(data.error.message);
-  return data.content[0].text;
+  return data.choices[0].message.content;
 }
 
-// ── Main swarm logic ───────────────────────────────────────
+// Main swarm
 async function launchSwarm(){
   const input = document.getElementById('mission-input').value.trim();
-  if(!input||running) return;
+  if(!input || running) return;
 
   running = true;
   document.getElementById('launch-btn').disabled = true;
   document.getElementById('launch-btn').textContent = 'SWARMING...';
   document.getElementById('outputs-container').innerHTML = '';
   document.getElementById('error-container').innerHTML = '';
-  document.getElementById('complete-banner').style.display='none';
+  document.getElementById('complete-banner').style.display = 'none';
   buildAgentCards();
 
-  try{
-    // Lead
-    let a = AGENTS[0];
-    setAgentActive(a.id); showThinking(a);
-    const plan = await callClaude(PROMPTS.lead, input);
+  try {
+    let a, plan, research, analysis, written, review;
+
+    a = AGENTS[0]; setAgentActive(a.id); showThinking(a);
+    plan = await callGroq(PROMPTS.lead, input);
     showOutput(a, plan); setAgentDone(a.id);
 
-    // Researcher
-    a = AGENTS[1];
-    setAgentActive(a.id); showThinking(a);
-    const research = await callClaude(PROMPTS.researcher, 'Task: '+input+'\n\nPlan:\n'+plan+'\n\nResearch now.');
+    a = AGENTS[1]; setAgentActive(a.id); showThinking(a);
+    research = await callGroq(PROMPTS.researcher, 'Task: '+input+'\n\nSwarm Plan:\n'+plan+'\n\nConduct your research now.');
     showOutput(a, research); setAgentDone(a.id);
 
-    // Analyst
-    a = AGENTS[2];
-    setAgentActive(a.id); showThinking(a);
-    const analysis = await callClaude(PROMPTS.analyst, 'Task: '+input+'\n\nResearch:\n'+research+'\n\nAnalyze now.');
+    a = AGENTS[2]; setAgentActive(a.id); showThinking(a);
+    analysis = await callGroq(PROMPTS.analyst, 'Task: '+input+'\n\nResearch:\n'+research+'\n\nProvide your analysis now.');
     showOutput(a, analysis); setAgentDone(a.id);
 
-    // Writer
-    a = AGENTS[3];
-    setAgentActive(a.id); showThinking(a);
-    const written = await callClaude(PROMPTS.writer, 'Task: '+input+'\n\nResearch:\n'+research+'\n\nAnalysis:\n'+analysis+'\n\nWrite now.');
+    a = AGENTS[3]; setAgentActive(a.id); showThinking(a);
+    written = await callGroq(PROMPTS.writer, 'Task: '+input+'\n\nResearch:\n'+research+'\n\nAnalysis:\n'+analysis+'\n\nWrite the final output now.');
     showOutput(a, written); setAgentDone(a.id);
 
-    // Critic
-    a = AGENTS[4];
-    setAgentActive(a.id); showThinking(a);
-    const review = await callClaude(PROMPTS.critic, 'Task: '+input+'\n\nOutput:\n'+written+'\n\nReview now.');
+    a = AGENTS[4]; setAgentActive(a.id); showThinking(a);
+    review = await callGroq(PROMPTS.critic, 'Task: '+input+'\n\nFinal Output:\n'+written+'\n\nReview now.');
     showOutput(a, review); setAgentDone(a.id);
 
-    document.getElementById('complete-banner').style.display='block';
+    document.getElementById('complete-banner').style.display = 'block';
     document.getElementById('complete-banner').scrollIntoView({behavior:'smooth'});
 
-  } catch(e){
+  } catch(e) {
     const errDiv = document.getElementById('error-container');
-    errDiv.innerHTML = '<div class="error-box">Error: '+e.message+'<br/><br/>If you see an auth error, your API key may be wrong. <span style="color:#00f5d4;cursor:pointer;text-decoration:underline;" onclick="clearKey()">Update API key</span></div>';
+    let msg = e.message || 'Unknown error';
+    let extra = '';
+    if(msg.toLowerCase().includes('rate limit')){
+      extra = '<br/><br/>You have hit Groq\'s free rate limit. Wait 1 minute and try again — it resets automatically.';
+    } else if(msg.toLowerCase().includes('invalid api key') || msg.toLowerCase().includes('auth')){
+      extra = '<br/><br/><span class="link" onclick="clearKey()">Click here to update your Groq API key</span>';
+    }
+    errDiv.innerHTML = '<div class="error-box">Error: '+msg+extra+'</div>';
   }
 
   running = false;
@@ -376,10 +405,10 @@ async function launchSwarm(){
 }
 
 function resetSwarm(){
-  document.getElementById('mission-input').value='';
-  document.getElementById('outputs-container').innerHTML='';
-  document.getElementById('error-container').innerHTML='';
-  document.getElementById('complete-banner').style.display='none';
+  document.getElementById('mission-input').value = '';
+  document.getElementById('outputs-container').innerHTML = '';
+  document.getElementById('error-container').innerHTML = '';
+  document.getElementById('complete-banner').style.display = 'none';
   buildAgentCards();
   document.getElementById('mission-input').focus();
 }
